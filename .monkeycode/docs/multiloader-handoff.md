@@ -37,11 +37,19 @@ Last updated: 2026-10-02
   - Since 26.1: `Level.random` is protected (use `world.getRandom()`);
     `Player.displayClientMessage` was removed (use `sendOverlayMessage` for the
     action bar).
-  - Since 26.3: `Entity.hurtMarked` was removed (fall-flying shooter velocity sync
-    is automatic in `ServerEntity`, so guard the field write out); the loot number
-    providers moved to `...number.ints.ContextIntProviders.exactly(int)` (returns a
-    `Holder`, accepted by `LootPool.Builder.setRolls`) and
-    `...number.ints.ConstantValue` / `...number.floats.ConstantValue`.
+  - Since 26.3: `Entity.hurtMarked` was removed and replaced by the public
+    `Entity.syncVelocity` field (`Entity.markHurt()` merely sets it). At the end of
+    `ServerEntity.sendChanges()`: `if (entity.syncVelocity) { entity.syncVelocity = false;
+    sendToTrackingPlayersAndSelf(new ClientboundSetEntityMotionPacket(entity)); }`.
+    The fall-flying branch there only calls `sendToTrackingPlayers`, and
+    `ChunkMap.TrackedEntity.updatePlayer` skips `player == this.entity`, so it never
+    reaches the player themselves — a server-side velocity change on a player MUST set
+    `shooter.syncVelocity = true` on >=26.3 (`shooter.hurtMarked = true` below that).
+    Without it the firework rocket silently does nothing (this was v1.2.1's bug fix).
+    Also in 26.3 the loot number providers moved to
+    `...number.ints.ContextIntProviders.exactly(int)` (returns a `Holder`, accepted by
+    `LootPool.Builder.setRolls`) and `...number.ints.ConstantValue` /
+    `...number.floats.ConstantValue`.
 - fabric-api versions: 26.1=`0.145.1+26.1`, 26.1.1=`0.145.4+26.1.1`,
   26.1.2=`0.155.3+26.1.2`, 26.2=`0.161.0+26.2`, 26.3=`0.161.0+26.3`.
 - NeoForge 26.x pinned loader versions: 26.1=`26.1.0.19-beta`, 26.1.1=`26.1.1.15-beta`,

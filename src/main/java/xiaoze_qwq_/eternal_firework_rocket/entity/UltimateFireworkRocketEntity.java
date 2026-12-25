@@ -70,7 +70,11 @@ public class UltimateFireworkRocketEntity extends Entity {
         double newVelY = vel.y * DAMPING + look.y * FORCE;
         double newVelZ = vel.z * DAMPING + look.z * FORCE;
         shooter.setDeltaMovement(newVelX, newVelY, newVelZ);
-        //? if <26.3 {
+        //? if >=26.3 {
+        // 26.3 removed Entity.hurtMarked; ServerEntity now consumes Entity.syncVelocity
+        // and sends ClientboundSetEntityMotionPacket to tracking players *and* self.
+        shooter.syncVelocity = true;
+        //?} else {
         shooter.hurtMarked = true;
         //?}
 

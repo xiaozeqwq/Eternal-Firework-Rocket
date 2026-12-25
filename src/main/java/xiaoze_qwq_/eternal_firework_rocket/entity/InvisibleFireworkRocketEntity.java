@@ -72,7 +72,11 @@ public class InvisibleFireworkRocketEntity extends Entity {
                 rotation.z * 0.1 + (rotation.z * 1.5 - velocity.z) * 0.5
             )
         );
-        //? if <26.3 {
+        //? if >=26.3 {
+        // 26.3 removed Entity.hurtMarked; ServerEntity now consumes Entity.syncVelocity
+        // and sends ClientboundSetEntityMotionPacket to tracking players *and* self.
+        shooter.syncVelocity = true;
+        //?} else {
         shooter.hurtMarked = true;
         //?}
 
